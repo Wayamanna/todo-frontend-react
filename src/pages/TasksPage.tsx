@@ -22,7 +22,7 @@ const TasksPage: React.FC = () => {
     ["tasks", search, status, page],
     async () => {
       const res = await api.get("/tasks", { params: { search, status, page } });
-      return res.data.data;
+      return res.data;
     },
     { keepPreviousData: true }
   );
@@ -60,6 +60,8 @@ const TasksPage: React.FC = () => {
 
   if (isLoading) return <div>Loading...</div>;
   if (isError) return <div>Error!</div>;
+
+
 
 return (
   <div className="container">
