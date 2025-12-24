@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { apiLogin } from "../services/auth";
+
 
 type Props = {
   onLogin: () => void;
@@ -8,13 +10,19 @@ const Login = ({ onLogin }: Props) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    // توا دخول وهمي (Frontend فقط)
-    console.log({ email, password });
-    onLogin(); // يخلي App يفتح TasksPage
-  };
+  try {
+    const data = await apiLogin(email, password);
+    console.log("Login success:", data);
+
+    onLogin(); // يفتح TasksPage بعد نجاح الدخول
+  } catch (error) {
+    alert("Email or password is incorrect");
+  }
+};
+
 
   return (
     <div style={styles.container}>
