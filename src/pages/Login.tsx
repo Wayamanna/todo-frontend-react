@@ -1,33 +1,61 @@
 import { useState } from "react";
-import { apiLogin } from "../services/auth";
-
+import { apiLogin, apiSignup } from "../services/auth";
 
 type Props = {
   onLogin: () => void;
 };
 
 const Login = ({ onLogin }: Props) => {
+  const [isSignup, setIsSignup] = useState(false);
+
+  // Login fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
- const handleSubmit = async (e: React.FormEvent) => {
+  // Signup fields
+  const [name, setName] = useState("");
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiLogin(email, password);
+      onLogin();
+    } catch {
+      alert("خطأ في تسجيل الدخول ❌");
+    }
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
   e.preventDefault();
-
   try {
-    const data = await apiLogin(email, password);
-    console.log("Login success:", data);
-
-    onLogin(); // يفتح TasksPage بعد نجاح الدخول
-  } catch (error) {
-    alert("Email or password is incorrect");
+    await apiSignup(name, email, password);
+    alert("✔ تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن");
+    setIsSignup(false);
+    setEmail("");
+    setPassword("");
+    setName("");
+  } 
+  catch (error) {
+    alert("❌ خطأ في إنشاء الحساب - تأكد من المعلومات");
   }
 };
 
 
   return (
     <div style={styles.container}>
-      <form style={styles.card} onSubmit={handleSubmit}>
-        <h2 style={styles.title}>Todo Login</h2>
+      <form style={styles.card} onSubmit={isSignup ? handleSignup : handleLogin}>
+        <h2 style={styles.title}>{isSignup ? "Create Account" : "Todo Login"}</h2>
+
+        {isSignup && (
+          <input
+            type="text"
+            placeholder="Full Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            style={styles.input}
+            required
+          />
+        )}
 
         <input
           type="email"
@@ -48,8 +76,15 @@ const Login = ({ onLogin }: Props) => {
         />
 
         <button type="submit" style={styles.button}>
-          Login
+          {isSignup ? "Sign Up" : "Login"}
         </button>
+
+        <p style={styles.switchText}>
+          {isSignup ? "عندك حساب؟" : "لايوجد حساب؟"}{" "}
+          <span style={styles.link} onClick={() => setIsSignup(!isSignup)}>
+            {isSignup ? "تسجيل الدخول" : "إنشاء حساب"}
+          </span>
+        </p>
       </form>
     </div>
   );
@@ -91,5 +126,14 @@ const styles = {
     border: "none",
     borderRadius: "5px",
     cursor: "pointer",
+  },
+  switchText: {
+    textAlign: "center" as const,
+    marginTop: "10px",
+  },
+  link: {
+    color: "#4f46e5",
+    cursor: "pointer",
+    fontWeight: "bold",
   },
 };
